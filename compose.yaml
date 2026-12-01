@@ -95,6 +95,10 @@ services:
       # Gateway 내부 알림 API(SAD 10.3). C 서버가 X-Internal-Key 방식을 지원하면 사용합니다.
       GATEWAY_INTERNAL_NOTIFICATIONS_URL: http://gateway-service:8080/internal/notifications
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      # AI 1시간 뒤 온습도 예측 계수(C 저장소 model/artifacts). 비우면 예측을 끄고, 계수 교체는 재시작으로 반영합니다.
+      FORECAST_MODEL_PATH: ${FORECAST_MODEL_PATH-/app/model/artifacts/forecast_ridge.json}
+    volumes:
+      - ${CLOUD_SERVER_DIR:-../cloud-server}/model/artifacts:/app/model/artifacts:ro
     depends_on:
       postgres:
         condition: service_healthy
