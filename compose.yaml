@@ -105,6 +105,26 @@ services:
       mosquitto:
         condition: service_started
 
+  # AI 환경 기반 기준값 추천(SAD 4.1 ②). 상시 실행이 아니라 VM cron이 하루 1회 실행합니다.
+  #   docker compose --profile ai run --rm ai-recommend
+  ai-recommend:
+    profiles: ["ai"]
+    logging: *default-logging
+    build:
+      context: ./ai
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir "psycopg[binary]==3.2.3"
+        WORKDIR /app
+        COPY recommend_thresholds.py .
+        USER nobody
+        ENTRYPOINT ["python", "recommend_thresholds.py"]
+    environment:
+      DATABASE_URL: postgresql://roomait:${POSTGRES_PASSWORD}@postgres:5432/roomait
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     logging: *default-logging
     restart: unless-stopped
