@@ -61,20 +61,10 @@ services:
   cloud-server:
     logging: *default-logging
     restart: unless-stopped
-    # C 담당 cloud-server 저장소를 그대로 빌드합니다(저장소에 Dockerfile이 없어 여기서 정의).
+    # C 담당 cloud-server 저장소의 Dockerfile로 빌드합니다(창문 개폐 모델용 Python 포함).
     build:
       context: ${CLOUD_SERVER_DIR:-../cloud-server}
-      dockerfile_inline: |
-        FROM node:22-alpine
-        WORKDIR /app
-        COPY package*.json ./
-        RUN npm ci --omit=dev --ignore-scripts
-        COPY src ./src
-        COPY database ./database
-        COPY public ./public
-        USER node
-        EXPOSE 3000
-        CMD ["node", "src/server.js"]
+      dockerfile: Dockerfile
     environment:
       HOST: 0.0.0.0
       PORT: "3000"
@@ -88,8 +78,8 @@ services:
       CORS_ORIGINS: http://gateway-service:8080
       # 공공데이터포털 키(일반 인증키 Decoding). 비어 있으면 해당 외기 규칙만 건너뜁니다(SAD 2.2, ADR-015).
       KMA_SERVICE_KEY: ${KMA_SERVICE_KEY:-}
-      KMA_NX: ${KMA_NX:-60}
-      KMA_NY: ${KMA_NY:-127}
+      KMA_NX: ${KMA_NX:-59}
+      KMA_NY: ${KMA_NY:-125}
       AIRKOREA_SERVICE_KEY: ${AIRKOREA_SERVICE_KEY:-}
       AIRKOREA_STATION_NAME: ${AIRKOREA_STATION_NAME:-}
       # Gateway 내부 알림 API(SAD 10.3). C 서버가 X-Internal-Key 방식을 지원하면 사용합니다.
@@ -97,6 +87,8 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
       # AI 1시간 뒤 온습도 예측 계수(C 저장소 model/artifacts). 비우면 예측을 끄고, 계수 교체는 재시작으로 반영합니다.
       FORECAST_MODEL_PATH: ${FORECAST_MODEL_PATH-/app/model/artifacts/forecast_ridge.json}
+      # AI 창문 개폐 추천 모델(안내만 표시, 기기를 움직이지 않음). 비우면 끔
+      WINDOW_MODEL_PATH: ${WINDOW_MODEL_PATH-/app/model/artifacts/window_recommendation_demo.joblib}
     volumes:
       - ${CLOUD_SERVER_DIR:-../cloud-server}/model/artifacts:/app/model/artifacts:ro
     depends_on:
