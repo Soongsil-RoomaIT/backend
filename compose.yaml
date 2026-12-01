@@ -86,7 +86,12 @@ services:
       MQTT_TOPIC_PREFIX: roomcare/${EDGE_DEVICE_ID:-room-001}
       MQTT_PROTOCOL: ${MQTT_PROTOCOL:-roomait-v1}
       CORS_ORIGINS: http://gateway-service:8080
+      # 공공데이터포털 키(일반 인증키 Decoding). 비어 있으면 해당 외기 규칙만 건너뜁니다(SAD 2.2, ADR-015).
       KMA_SERVICE_KEY: ${KMA_SERVICE_KEY:-}
+      KMA_NX: ${KMA_NX:-60}
+      KMA_NY: ${KMA_NY:-127}
+      AIRKOREA_SERVICE_KEY: ${AIRKOREA_SERVICE_KEY:-}
+      AIRKOREA_STATION_NAME: ${AIRKOREA_STATION_NAME:-}
       # Gateway 내부 알림 API(SAD 10.3). C 서버가 X-Internal-Key 방식을 지원하면 사용합니다.
       GATEWAY_INTERNAL_NOTIFICATIONS_URL: http://gateway-service:8080/internal/notifications
       INTERNAL_API_KEY: ${INTERNAL_API_KEY}
